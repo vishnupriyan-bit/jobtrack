@@ -1,13 +1,13 @@
 JOBTRACK
 ========
 
-JobTrack is a small Python CLI tool backed by SQLite (jobs.db) for tracking
-job applications from the terminal. It records each company, role, optional
-link, application date (YYYY-MM-DD), and status (defaulting to applied), lets
-you update statuses through validated choices (applied, interview, offer,
-rejected), and surfaces applications that still need a follow-up. I built it
-to keep a lightweight, local application log without relying on a spreadsheet,
-while practicing argparse, parameterized SQL, and clean function boundaries.
+JobTrack is a small Python script I wrote to keep track of job applications
+in a local SQLite database (jobs.db). It saves the company, role, optional
+link, date applied, and status (defaulting to applied), lets you change
+statuses to interview, offer, or rejected, and shows applications that have
+been sitting in applied for a week or more. I made it because I didn't want
+another spreadsheet, and it gave me an excuse to wire up subcommands with
+argparse and keep the SQL queries out of the CLI parsing.
 
 
 HOW TO USE IT
@@ -27,17 +27,13 @@ List applications due for follow-up:
 
 WHAT I LEARNED
 --------------
-- What went wrong: Running "python3 jobtrack/jobtrack.py list" from "~"
-  printed "No applications found." even though applications had already
-  been saved.
-- Why: sqlite3.connect("jobs.db") resolved relative to the current working
-  directory instead of the script's folder, so SQLite quietly created a new,
-  empty ~/jobs.db instead of opening the existing database next to jobtrack.py.
-- How I fixed it: Anchored the database path to the script's directory using
-  DB_PATH = Path(__file__).resolve().parent / "jobs.db" and passed DB_PATH
-  into sqlite3.connect(...) inside main().
-- Indentation discipline: Caught and fixed indentation errors in jobtrack.py,
-  and verified syntax with python3 -m py_compile jobtrack.py.
+- Running jobtrack/jobtrack.py list from ~ came back empty even though I had
+  already saved rows. sqlite3.connect("jobs.db") looks in whatever folder
+  you're currently sitting in, so SQLite quietly made a blank ~/jobs.db
+  instead of opening the one next to the script. I fixed it by building the
+  path from Path(__file__).resolve().parent / "jobs.db".
+- I also ran into indentation errors while editing the file and fixed them
+  by hand.
 
 
 NEXT STEPS
